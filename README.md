@@ -1,6 +1,6 @@
 # DocJacket — Transaction Coordination plugin for Claude
 
-Claude plugin · version 0.9.3 · MIT license
+Claude plugin · version 0.10.0 · MIT license
 
 Connect DocJacket transactions, tasks, deadlines, contacts, and document checklists to Claude. Triage your pipeline, draft and send follow-up emails from your connected Gmail/Outlook, classify inbound attachments against the right deal — all from inside Claude.
 
@@ -11,8 +11,8 @@ Connect DocJacket transactions, tasks, deadlines, contacts, and document checkli
 - **Full read + send tool suite** via the DocJacket MCP server at `https://mcp.docjacket.com/mcp`. Call `mcp_catalog` after install for the live inventory + per-tool gotchas and example calls.
 - **Where data goes:** the plugin talks only to `https://mcp.docjacket.com/mcp`, except that the `contract-intake` skill can upload a PDF directly to DocJacket's Cloudflare R2 storage through a presigned `*.r2.cloudflarestorage.com` URL issued by DocJacket.
 - **`mcp_health_check`** — first call when integrating; verifies auth, scopes, and DB reachability before you start a workflow.
-- **13 skills** ship with this plugin: `closing-prep`, `compliance-filing`, `contact-management`, `contract-intake`, `daily-triage`, `deal-updates`, `document-filing`, `email-triage`, `execution-workflow`, `follow-up-drafting`, `playbook-builder`, `tc-context`, `workspace-setup`. Each is an Agent Skill under `skills/<name>/SKILL.md`; the agent picks them automatically based on what you ask.
-- **10 slash commands** (Cowork + Claude Code): `/docjacket:daily-triage`, `/docjacket:morning-briefing`, `/docjacket:whats-next`, `/docjacket:email-triage`, `/docjacket:doc-check`, `/docjacket:weekly-report`, `/docjacket:share-portal`, `/docjacket:intake-contract`, `/docjacket:send-template`, `/docjacket:check-submissions`. See [Slash Commands reference](https://help.docjacket.com/docs/mcp/slash-commands) for what each one does.
+- **14 skills** ship with this plugin: `closing-prep`, `compliance-filing`, `contact-management`, `contract-intake`, `daily-triage`, `deal-updates`, `document-filing`, `email-intake`, `email-triage`, `execution-workflow`, `follow-up-drafting`, `playbook-builder`, `tc-context`, `workspace-setup`. Each is an Agent Skill under `skills/<name>/SKILL.md`; the agent picks them automatically based on what you ask.
+- **10 slash commands** (Cowork + Claude Code): `/docjacket:daily-triage`, `/docjacket:morning-briefing`, `/docjacket:whats-next`, `/docjacket:email-triage`, `/docjacket:doc-check`, `/docjacket:weekly-report`, `/docjacket:share-portal`, `/docjacket:intake-contract`, `/docjacket:send-template`, `/docjacket:check-submissions`. See [Slash Commands reference](https://help.docjacket.com/docs/ai-access/slash-commands) for what each one does.
 - **Status Reporter** sub-agent (Cowork) — read-only weekly briefing across every active deal.
 
 Three scope tiers — Read (search, summarize), Draft (compose without sending), Actions (send emails, create tasks, update dates). You authorize once at OAuth consent; the chat is the per-call approval gate. Two optional toolsets, **Disclosure packages** and **Offers**, are listed only when you tick them on the DocJacket consent screen; reconnect DocJacket to add one.
@@ -25,7 +25,7 @@ Selected highlights below. For the **live and complete** list with per-tool gotc
 |---|---|
 | `mcp_health_check` | Verify auth, scopes, and DB reachability. Run this first when integrating. |
 | `mcp_catalog` | Enriched list of every tool you can call — gotchas, pairings, examples. |
-| `search_transactions` | Search by address, party name, MLS, status |
+| `search_transactions` | Search by address or party name; status is the organization's own status name |
 | `get_transaction` | Full state of one deal including joined key dates + parties |
 | `get_key_dates` | Key Dates for one transaction |
 | `get_upcoming_key_dates` | Org-wide upcoming deadlines, default 14-day horizon |
@@ -41,7 +41,7 @@ Selected highlights below. For the **live and complete** list with per-tool gotc
 | `review_deal_health` / `get_transaction_context` / `get_deal_section` | What is wrong with a deal, its full context, and its notes, email and change log |
 | `update_deal` / `manage_key_date` / `set_key_date_outcome` / `set_task_outcome` / `manage_note` | Change the deal record, key dates, task outcomes and team notes (several with a 7-day undo) |
 | `start_playbook_draft` … `commit_playbook_draft` | Build or change a Playbook through a reviewed draft |
-| `get_setup_status` / `set_agent_defaults` / `save_email_template` / `create_form_template` | Organization setup: agents, fees, templates, forms |
+| `get_setup_status` / `set_agent_defaults` / `save_email_template` / `create_form_template` (Forms toolset) | Organization setup: agents, fees, templates, forms |
 | `get_compliance_system` / `prepare_compliance_handoff` / `review_signatures` / `send_compliance_documents` | File a deal in Dotloop, SkySlope or KW Command and check signatures |
 | `get_plan` / `get_checkout_link` | Plan, limits and an upgrade link for an owner or admin |
 
@@ -119,6 +119,8 @@ This plugin does NOT provide legal advice. See [`DISCLAIMER.md`](DISCLAIMER.md) 
 
 ## Version
 
+`0.10.0` (2026-11-28) — New `email-intake` skill: start a deal by emailing the contract PDF to your organization's new-deal intake address from your own mailbox, then follow it until DocJacket shows the deal. `contract-intake` follows the current intake status steps. `closing-prep` looks at closing readiness only. `daily-triage` handles a cut-off next-actions list so this week's closings are not skipped. `tc-context` gains a tool-choice reference, and `workspace-setup` a configuration-packages reference. `execution-workflow`, `deal-updates` and `playbook-builder` now match what the tools do today, including undo for deleted tasks and the optional Playbook-builder toolset. The `intake-contract` and `morning-briefing` commands are corrected to match the tools, and the morning briefing makes one call for the whole day. 14 skills ship.
+
 `0.9.3` (2026-11-15) — Clears the two directory policy holds left on 0.9.2. The listing icon now sits in the plugin's manifest folder as a plain PNG with its metadata chunks removed, the `icon` field is gone from `plugin.json`, and the separate logo and screenshot files are removed along with every README mention of them. The `dj-cli` skill is no longer part of the Claude package (the Codex package still carries it): it needs a separate command-line install and local setup, and the DocJacket connector covers the same reads with browser sign-in, so 13 skills ship. The manifest descriptions, install notes and disclaimer describe browser sign-in and disconnecting an assistant in Settings › AI Access in plain words. The Status Reporter agent's frontmatter keeps only `name` and `description`; its display name, version, scopes and tool list move into the comment under it.
 
 `0.9.2` (2026-11-15) — Clears the remaining directory holds for organizations that are not Anthropic-Verified. The MCP server entry in `.claude-plugin/plugin.json` is now just `type` and `url`: the `X-DocJacket-Source-App` and `X-DocJacket-Plugin-Version` headers are gone, sign-in stays OAuth, and the audit log labels calls from the OAuth client name the Claude app registers with (Claude, Claude.ai and Claude Code as `claude`, Claude Desktop as `claude-desktop`, Cowork as `cowork`), with no plugin version. The README no longer embeds images, and the Status Reporter agent's `connector` field moves from its frontmatter into a comment under it.
@@ -143,10 +145,10 @@ This plugin does NOT provide legal advice. See [`DISCLAIMER.md`](DISCLAIMER.md) 
 
 ## Read more on help.docjacket.com
 
-- **[Connect Claude](https://help.docjacket.com/docs/mcp/claude)** — install walkthrough for Claude.ai / Cowork / Claude Code / Claude Desktop
-- **[Contract Intake](https://help.docjacket.com/docs/mcp/contract-intake)** — drop a PDF in chat, get a fully-set-up transaction back
-- **[Slash Commands](https://help.docjacket.com/docs/mcp/slash-commands)** — full reference for the 9 `/docjacket:` commands
-- **[Tool Catalog (`mcp_catalog`)](https://help.docjacket.com/docs/mcp/mcp-catalog)** — what `mcp_catalog` returns + how to read it
+- **[Connect Claude](https://help.docjacket.com/docs/ai-access/claude)** — install walkthrough for Claude.ai / Cowork / Claude Code / Claude Desktop
+- **[Contract Intake](https://help.docjacket.com/docs/ai-access/contract-intake)** — drop a PDF in chat, get a fully-set-up transaction back
+- **[Slash Commands](https://help.docjacket.com/docs/ai-access/slash-commands)** — full reference for the 10 `/docjacket:` commands
+- **[Tool Catalog (`mcp_catalog`)](https://help.docjacket.com/docs/ai-access/tool-catalog)** — what `mcp_catalog` returns + how to read it
 - **[AI Access overview](https://help.docjacket.com/docs/ai-access)** — the umbrella feature, OAuth model, scope tiers, audit
 
 ## Support

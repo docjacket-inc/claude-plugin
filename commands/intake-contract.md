@@ -23,9 +23,9 @@ Per the `contract-intake` skill recipe:
    - **E (last resort):** tiny PDF (<1 MB) attached to chat, no other option. `upload_document_for_extraction({ fileBase64, filename, ... })`. Bytes ride in chat context — compounds with later turns.
 2. **Wait** — call `get_extraction_results`; it waits on the server (up to 30 seconds by default) and answers as soon as `status: "complete"`. While still in progress, call it again straight away. Surface a "still working…" update between calls. Cap at 10 minutes total.
 3. **Confirm** — paraphrase the extracted fields (property, parties, dates, financials) and ask the TC to confirm or edit. Don't dump JSON.
-4. **Apply** — call `apply_extraction` with any user edits as a flat `overrides` map. The response gives you the new `transactionId` — pin every follow-up call to it.
-5. **Build the timeline** — propose computed dates (EMD, inspection, appraisal, financing, walkthrough) based on contract terms. On approval, call `add_key_dates_batch`.
-6. **Send intros** — `render_email_template` first, present drafts, then `send_client_update` + `send_email_to_agent`. Each returns a preview (`awaiting_confirmation`): show it in full and call `confirm_email_send` only on the TC's explicit yes. A `parked_for_review` intro is waiting for approval in DocJacket, not sent.
+4. **Apply** — call `apply_extraction` with any user edits as a flat `overrides` map. The response gives you the new `transactionId` — pin every follow-up call to it. Read `appliedWorkflow` and `suggestedWorkflow`: a Playbook is applied only when exactly one matches; a suggestion is only an offer (`preview_playbook`, then `apply_playbook` on the TC's yes).
+5. **Check the dates and offer a signature review** — show the dates with `get_key_dates`; never compute one. Use `add_key_dates_batch` only for a date the TC states. Offer `review_signatures` on the contract, then read it with `get_signature_review`.
+6. **Send intros** — `send_client_update` + `send_email_to_agent`; each returns a preview (`awaiting_confirmation`): show it in full and call `confirm_email_send` only on the TC's explicit yes. A `parked_for_review` intro is waiting for approval in DocJacket, not sent.
 7. **Schedule reminders** — `create_reminder` for the deadlines the TC names ("nudge the agent 2 days before EMD" → one call).
 8. **Confirm** — call `get_intake_status` and present the final summary with the portal link from `get_portal_link`.
 
@@ -38,6 +38,6 @@ If anything fails mid-flow, call `get_intake_status(transactionId)`. The respons
 Per the `contract-intake` skill:
 - Don't skip Phase 3 confirmation, even when extraction looks clean.
 - Don't pre-populate `overrides` with every field — only the keys the TC actually edited.
-- Don't fabricate dates the contract doesn't state.
-- Don't call `apply_checklist` after `apply_extraction` — the apply already runs the default state/type/side template.
+- Don't compute or fabricate dates; show what `get_key_dates` returns.
+- Don't apply a second workflow when `appliedWorkflow` is set, and don't say a checklist was applied unless it says so.
 - Don't wait forever — cap at 10 minutes wall-clock.

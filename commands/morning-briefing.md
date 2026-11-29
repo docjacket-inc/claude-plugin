@@ -6,9 +6,12 @@ description: Brief me on what needs attention across all my active deals.
 
 Walk through every active transaction and surface what needs the user's attention today.
 
-1. Call `list_active_transactions` with `include_parties: true` and `include_key_dates: true` — cache the result for the conversation.
-2. Call `get_next_required_actions` to get the org-wide ranked task + key-date list (overdue → due-72h → due-2w → due-4w).
-3. For each transaction with anything in the first three urgency tiers OR closing within 14 days, call `get_missing_documents` and `get_open_tasks` with its `transactionId` (read `summary` for the counts) so you can mention gaps.
+1. Call `get_next_required_actions` once, with `limit: 75` and `rollup: true`. It returns the org-wide ranked list of open tasks and key dates (overdue, then due within 72 hours, 2 weeks, 4 weeks), each row with its deal address, `transactionId`, `keyDateType` and `daysUntilDue`, and a `summary` that says whether `actions` holds fewer rows than exist (`truncated`). With `rollup: true` it also returns `deals`: one row per deal that has a next action or a missing required document, with its tier counts (`overdue`, `due72h`, `due2w`, `due4w`) and `missingRequiredDocuments`. That one call is the briefing's source for tasks, dates and documents.
+   - If `summary.truncated` is true, the feed stopped before the end of the list (`summary.totalCount` rows qualify, `actions` holds `summary.returned`). Call `get_next_required_actions` once more with `limit: 100`, the tool's maximum, and `rollup: true`. It cannot be filtered to closing dates; its only other inputs are `transactionId` and `rollup`.
+   - If it is still truncated, the feed may have stopped before this week's closings. Call `list_active_transactions` once with `include_key_dates: true` and `limit: 200`; each deal carries `closingDate` and `keyDates` with a `daysUntil`. Treat every deal with a closing date within 14 days as a closing for step 2, and say in the briefing that the task and date list covers only the most urgent `summary.returned` of `summary.totalCount` items (add "at least" when `summary.countsAreLowerBound` is true). This is the only case where `list_active_transactions` is part of the briefing.
+   - `deals` is not cut by `limit`: it covers every qualifying row, up to 100 deals (`dealsTruncated` is true when more qualified; say so).
+2. Missing documents come from `deals` in the same result. Report a deal's `missingRequiredDocuments` when it is above zero, and lead with deals whose closing date is within 14 days (a `ClosingDate` row in the feed with `daysUntilDue` of 14 or less, or a closing found through the truncated-feed step above). A deal with `documentsTracked: false` has no Documents Needed list: say its documents are not tracked, never that none are missing. Do not call `get_missing_documents` or fetch each deal's tasks or checklist separately: the result already carries both. Call `get_missing_documents` for one deal only when the person asks which documents that deal is missing.
+3. Otherwise call `list_active_transactions` only if the person asks for the list of their deals; the briefing does not need it.
 4. If the Gmail / Outlook / Calendar connectors are present:
    - Check the inbox for unread threads from any party on the active deals (use the `email-triage` skill recipe)
    - Check today + tomorrow's calendar for closings / inspections / walkthroughs
@@ -36,15 +39,15 @@ Present as a concise briefing:
   • ABC Title (Smith) — "Final HUD"
   • Casey Lender (Johnson) — "Loan #12345 conditions"
 
-📁 Missing docs across all deals (4)
-  • Smith — Survey
-  • Johnson — Loan commitment letter, Wire instructions
-  • Wong — HOA estoppel
+📁 Missing required documents (3 deals)
+  • Smith — 1 missing
+  • Johnson — 2 missing
+  • Wong — 1 missing
 ```
 
 Lead with the most urgent items. Don't list deals with nothing demanding attention.
 
-Offer to act:
+Offer to name the missing documents for any deal (one `get_missing_documents` call for that deal), and to act:
 
 > _"Want me to send chases for Patel's survey + Wong's estoppel? Both go via `send_document_request` — I'll show you each email in full first, and send it only when you say yes."_
 
