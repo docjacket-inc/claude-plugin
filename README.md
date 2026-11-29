@@ -1,6 +1,6 @@
 # DocJacket — Transaction Coordination plugin for Claude
 
-Claude plugin · version 0.10.0 · MIT license
+Claude plugin · version 0.10.1 · MIT license
 
 Connect DocJacket transactions, tasks, deadlines, contacts, and document checklists to Claude. Triage your pipeline, draft and send follow-up emails from your connected Gmail/Outlook, classify inbound attachments against the right deal — all from inside Claude.
 
@@ -13,9 +13,13 @@ Connect DocJacket transactions, tasks, deadlines, contacts, and document checkli
 - **`mcp_health_check`** — first call when integrating; verifies auth, scopes, and DB reachability before you start a workflow.
 - **14 skills** ship with this plugin: `closing-prep`, `compliance-filing`, `contact-management`, `contract-intake`, `daily-triage`, `deal-updates`, `document-filing`, `email-intake`, `email-triage`, `execution-workflow`, `follow-up-drafting`, `playbook-builder`, `tc-context`, `workspace-setup`. Each is an Agent Skill under `skills/<name>/SKILL.md`; the agent picks them automatically based on what you ask.
 - **10 slash commands** (Cowork + Claude Code): `/docjacket:daily-triage`, `/docjacket:morning-briefing`, `/docjacket:whats-next`, `/docjacket:email-triage`, `/docjacket:doc-check`, `/docjacket:weekly-report`, `/docjacket:share-portal`, `/docjacket:intake-contract`, `/docjacket:send-template`, `/docjacket:check-submissions`. See [Slash Commands reference](https://help.docjacket.com/docs/ai-access/slash-commands) for what each one does.
-- **Status Reporter** sub-agent (Cowork) — read-only weekly briefing across every active deal.
+- **Status Reporter** sub-agent (Cowork) — weekly status briefing across every active deal. This agent only reports; it does not create, update, or send. Other skills and tools in this plugin can write and send.
 
 Three scope tiers — Read (search, summarize), Draft (compose without sending), Actions (send emails, create tasks, update dates). You authorize once at OAuth consent; the chat is the per-call approval gate. Two optional toolsets, **Disclosure packages** and **Offers**, are listed only when you tick them on the DocJacket consent screen; reconnect DocJacket to add one.
+
+## What this plugin can change
+
+The DocJacket MCP server can create and update deals, contacts, tasks, and documents; upload documents; and send emails or messages on your behalf. Emails and messages are shown in full and go out only after you confirm, or they wait in a DocJacket review queue if your organization reviews assistant-written email. Other record changes (tasks, dates, contacts, documents, and similar) run when those tools are called, within the access level you granted on the DocJacket consent screen.
 
 ## Tool catalog
 
@@ -118,6 +122,8 @@ The plugin composes with Claude's Gmail, Google Calendar, Google Drive, and Slac
 This plugin does NOT provide legal advice. See [`DISCLAIMER.md`](DISCLAIMER.md) for the full scope, per-state coverage notes, and liability framing.
 
 ## Version
+
+`0.10.1` (2026-11-29) — Describes write and send tools accurately for the Claude directory policy. The README, disclaimer, daily-triage skill, and Status Reporter agent now state that the DocJacket MCP server can create and update deals, contacts, tasks, and documents, upload documents, and send emails or messages on your behalf, with confirmation where those tools require it.
 
 `0.10.0` (2026-11-28) — New `email-intake` skill: start a deal by emailing the contract PDF to your organization's new-deal intake address from your own mailbox, then follow it until DocJacket shows the deal. `contract-intake` follows the current intake status steps. `closing-prep` looks at closing readiness only. `daily-triage` handles a cut-off next-actions list so this week's closings are not skipped. `tc-context` gains a tool-choice reference, and `workspace-setup` a configuration-packages reference. `execution-workflow`, `deal-updates` and `playbook-builder` now match what the tools do today, including undo for deleted tasks and the optional Playbook-builder toolset. The `intake-contract` and `morning-briefing` commands are corrected to match the tools, and the morning briefing makes one call for the whole day. 14 skills ship.
 
