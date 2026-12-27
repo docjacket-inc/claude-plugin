@@ -46,7 +46,9 @@ When the user already has a checklist (a PDF, a spreadsheet, a typed list) and m
 4. Show the draft with **`get_draft`**, run **`validate_draft`**, and ask for an explicit yes. Every email the import prepares waits for the person's review before it sends.
 5. **`commit_playbook_draft`** only after that yes. Nothing reaches the account before it, and `undo_playbook_setup` takes it back for 7 days.
 
-Calling `import_playbook_materials` twice adds the lines twice: `get_draft` first. It uses the draft's AI budget; if it answers `COST_CAP`, nothing was written, so tell the user and add the rest with `add_tasks`.
+To add a checklist to a Playbook the account already has, open an `improve_playbook` draft on it and import into that: only what the Playbook lacks is added, nothing in it is changed, and `alreadyThere` and `otherTiming` say what to tell the user. An `alreadyThere` item marked `drafted` is only in the draft and not saved yet, so say that and offer to commit. Otherwise, when nothing was added, say what was left out and propose nothing.
+
+On a new Playbook, calling `import_playbook_materials` twice adds the lines twice: `get_draft` first. It uses the draft's AI budget; if it answers `COST_CAP`, nothing was written, so tell the user and add the rest with `add_tasks`.
 
 ## The recipe
 
@@ -76,8 +78,9 @@ Calling `import_playbook_materials` twice adds the lines twice: `get_draft` firs
 ### Step 5 — Task emails
 
 - **`propose_task_emails`** suggests emails for the external-facing tasks (intro, next steps, under contract, check-in, invoice, thank you) from the account's own templates, or DocJacket's when none fit.
-- **`draft_task_email`** adds, replaces or removes one email sent when a task is completed. Use a template id from `list_vocabulary` → `email_templates` and role names from `list_vocabulary` → `contact_roles` (or DealAgent / CoopAgent). These emails always wait for a person's review; they cannot be set to send on a date or to a typed-in address.
-- A new email the account doesn't have: **`draft_email_template`** with source `drafted` (leave subject and body empty to have the builder write them, or send your own). The subject starts `{{property_full_address}} - `, and the body may use only merge fields from `list_vocabulary` → `merge_fields`. Then pass its ref as the template of a `draft_task_email`.
+- **`draft_task_email`** adds, replaces or removes one email on a task. Use a template id from `list_vocabulary` → `email_templates` and role names from `list_vocabulary` → `contact_roles` (or DealAgent / CoopAgent). It cannot go to a typed-in address. Without `timing` it is prepared when the task is completed. With `timing` it is prepared on a date counted from one of the draft's key dates, or from the task's own due date (`keyDate` "task"), and only with one of the account's own or DocJacket's templates. Say about review what the result's review line says.
+- **A new email cannot yet be counted from a task's due date or a key date (before, on or after)**: one written in the draft and put on a task only goes out when that task is completed, and you cannot put it on a key date reminder. When the user asks for one on such a date, say so before you ask what it should say, and ask which saved template to use. Do not promise to write it, and do not move it to the task's completion unless they choose that. With the template they pick: for on or before a key date, use it in a `draft_key_date` reminder (`emailTemplateId`); for days before or after a task's due date, `draft_task_email` with `timing.keyDate` "task"; for after a key date, `draft_task_email` with that key date's ref in `timing`. With no saved template, say a template has to be saved first.
+- A new email the account doesn't have: **`draft_email_template`** with source `drafted` (leave subject and body empty to have the builder write them, or send your own). Write the subject as what the email is for (for example Next steps); DocJacket starts it with the deal address when the organization's setting is on, so do not add the address yourself. If the user wants subjects exactly as written, tell them the setting "Start email subjects with the property address" in Settings, Organization adds it and can be turned off there. The body may use only merge fields from `list_vocabulary` → `merge_fields`. Then pass its ref as the template of a `draft_task_email`.
 
 ### Step 6 — Document lists
 
@@ -112,6 +115,7 @@ Duplicate and test copies pile up. Archiving one is reversible and deletes nothi
 4. **Show the user that list** in plain words, with the notes about deals and drafts, and ask for an explicit yes.
 5. Only after that yes, call `archive_playbooks` again with the same `playbookIds` plus the `confirmToken`. The archivable ones are archived together or none are.
 6. Report the result's `change.undo`: for 7 days **`undo_playbook_archive`** with the `preparedWorkId` puts them back exactly as they were. After that, **`restore_playbooks`** (same two calls) brings an archived Playbook back on; it does not make it a default again.
+7. In the DocJacket app, Sofia does the same as one card: `archive_playbooks` and `restore_playbooks` propose it and nothing changes until the user approves, and the archive card has Undo for 7 days. "Delete" means archive there too: deleting a Playbook for good is a separate step on Templates › Playbooks, not in the chat.
 
 ## Explaining a task on a deal
 
@@ -144,5 +148,6 @@ When a draft session was opened from a deal, **`explain_task`** says why a Playb
 | `undo_playbook_setup` | Actions | Take back a commit within 7 days |
 | `explain_task` | Read | Why a task is or isn't on a deal |
 | `list_playbooks` | Read | The organization's Playbooks, with `duplicate_group` and `lifecycle_status` |
-| `archive_playbooks` / `restore_playbooks` | Actions | Archive copies, or bring archived ones back (preview, then confirm with the token) |
+| `archive_playbooks` / `restore_playbooks` | Actions | Archive copies, or bring archived ones back (preview, then confirm with the token; in the app one card) |
 | `undo_playbook_archive` | Actions | Take back an archive within 7 days |
+| `set_default_playbook` | Actions | Make a Playbook the default for its kind of deal, or with `isDefault: false` stop it being the default |

@@ -1,6 +1,6 @@
 # DocJacket — Transaction Coordination plugin for Claude
 
-Claude plugin · version 0.10.1 · MIT license
+Claude plugin · version 0.10.2 · MIT license
 
 Connect DocJacket transactions, tasks, deadlines, contacts, and document checklists to Claude. Triage your pipeline, draft and send follow-up emails from your connected Gmail/Outlook, classify inbound attachments against the right deal — all from inside Claude.
 
@@ -8,14 +8,14 @@ Connect DocJacket transactions, tasks, deadlines, contacts, and document checkli
 
 ## What you get
 
-- **Full read + send tool suite** via the DocJacket MCP server at `https://mcp.docjacket.com/mcp`. Call `mcp_catalog` after install for the live inventory + per-tool gotchas and example calls.
-- **Where data goes:** the plugin talks only to `https://mcp.docjacket.com/mcp`, except that the `contract-intake` skill can upload a PDF directly to DocJacket's Cloudflare R2 storage through a presigned `*.r2.cloudflarestorage.com` URL issued by DocJacket.
+- **Full read + send tool suite** via the DocJacket MCP server at `https://mcp.docjacket.com/mcp`. `mcp_catalog` lists the tools your connection can call.
+- **Where data goes:** the plugin talks only to `https://mcp.docjacket.com/mcp`. A contract PDF that is not in DocJacket yet goes in through DocJacket itself: you drop it on an upload link in your browser, or it is emailed to your new-deal address, by you or from your own mailbox after you say yes.
 - **`mcp_health_check`** — first call when integrating; verifies auth, scopes, and DB reachability before you start a workflow.
 - **14 skills** ship with this plugin: `closing-prep`, `compliance-filing`, `contact-management`, `contract-intake`, `daily-triage`, `deal-updates`, `document-filing`, `email-intake`, `email-triage`, `execution-workflow`, `follow-up-drafting`, `playbook-builder`, `tc-context`, `workspace-setup`. Each is an Agent Skill under `skills/<name>/SKILL.md`; the agent picks them automatically based on what you ask.
 - **10 slash commands** (Cowork + Claude Code): `/docjacket:daily-triage`, `/docjacket:morning-briefing`, `/docjacket:whats-next`, `/docjacket:email-triage`, `/docjacket:doc-check`, `/docjacket:weekly-report`, `/docjacket:share-portal`, `/docjacket:intake-contract`, `/docjacket:send-template`, `/docjacket:check-submissions`. See [Slash Commands reference](https://help.docjacket.com/docs/ai-access/slash-commands) for what each one does.
 - **Status Reporter** sub-agent (Cowork) — weekly status briefing across every active deal. This agent only reports; it does not create, update, or send. Other skills and tools in this plugin can write and send.
 
-Three scope tiers — Read (search, summarize), Draft (compose without sending), Actions (send emails, create tasks, update dates). You authorize once at OAuth consent; the chat is the per-call approval gate. Two optional toolsets, **Disclosure packages** and **Offers**, are listed only when you tick them on the DocJacket consent screen; reconnect DocJacket to add one.
+Three scope tiers — Read (search, summarize), Draft (compose without sending), Actions (send emails, create tasks, update dates). You authorize once at OAuth consent; the chat is the per-call approval gate. Four optional toolsets, **Disclosure packages**, **Offers**, **Forms** and **Playbook builder**, are listed only when you tick them on the DocJacket consent screen; reconnect DocJacket to add one.
 
 ## What this plugin can change
 
@@ -23,12 +23,12 @@ The DocJacket MCP server can create and update deals, contacts, tasks, and docum
 
 ## Tool catalog
 
-Selected highlights below. For the **live and complete** list with per-tool gotchas, pairing hints, and example calls, run `mcp_catalog` after install — the server returns its own enumeration so this README never drifts. `get_procedure` returns the step-by-step procedures behind the skills.
+Selected highlights below. `mcp_catalog` gives the full, current list for your connection. The step-by-step procedures are the skills in this package.
 
 | Tool | Purpose |
 |---|---|
 | `mcp_health_check` | Verify auth, scopes, and DB reachability. Run this first when integrating. |
-| `mcp_catalog` | Enriched list of every tool you can call — gotchas, pairings, examples. |
+| `mcp_catalog` | List of every tool your connection can call, with examples. |
 | `search_transactions` | Search by address or party name; status is the organization's own status name |
 | `get_transaction` | Full state of one deal including joined key dates + parties |
 | `get_key_dates` | Key Dates for one transaction |
@@ -51,53 +51,11 @@ Selected highlights below. For the **live and complete** list with per-tool gotc
 
 ## Install
 
-**Sign in with your browser. No manual config.** Paste the server URL, click Allow on the consent screen, you're done. OAuth 2.1 + Dynamic Client Registration end-to-end.
+You need a DocJacket account on any plan. AI Access is included with every plan; Free is limited to 50 MCP calls per month, with limited data extractions.
 
-### Prerequisites
+Add the DocJacket plugin in Claude. The first time it is used, your browser opens the DocJacket sign-in and consent screen: choose the access you want and click **Allow**. Claude keeps you signed in after that, and there is nothing to copy or configure.
 
-A DocJacket account on any plan. MCP access (AI Access) is included with every DocJacket plan. On Free it is limited to 50 MCP calls per month, with limited data extractions.
-
-### Claude.ai (web sidebar)
-
-1. **Settings** → **Connectors** → **+ Add custom connector**
-2. Paste: `https://mcp.docjacket.com/mcp`
-3. Click **Continue**, then **Allow** on the DocJacket consent screen
-
-The tool list loads. Run `mcp_health_check` once to confirm scopes; then `mcp_catalog` for the full inventory.
-
-### Claude Desktop
-
-Same flow as Claude.ai:
-
-1. **Settings** → **Connectors** → **+ Add custom connector**
-2. Paste: `https://mcp.docjacket.com/mcp`
-3. Complete the OAuth consent screen
-
-### Claude Code / Cowork (plugin)
-
-```bash
-/plugin marketplace add docjacket-inc/claude-plugin
-/plugin install docjacket@docjacket
-```
-
-On first tool call, your browser opens to the DocJacket sign-in and consent screen. Claude keeps you signed in after that; there is nothing to copy into a config file.
-
-### Claude Desktop (manual config, advanced)
-
-If you prefer editing `~/Library/Application Support/Claude/claude_desktop_config.json` directly:
-
-```jsonc
-{
-  "mcpServers": {
-    "docjacket": {
-      "type": "http",
-      "url": "https://mcp.docjacket.com/mcp"
-    }
-  }
-}
-```
-
-Restart Claude Desktop. The entry is only the server type and URL, with nothing else to add. The first tool call opens the DocJacket sign-in in your browser.
+Steps for each Claude app are on the help site: [Connect Claude](https://help.docjacket.com/docs/ai-access/claude).
 
 ## Try it
 
@@ -115,13 +73,15 @@ The plugin sends no custom headers. The DocJacket audit log labels each call fro
 
 ## Optional connectors
 
-The plugin composes with Claude's Gmail, Google Calendar, Google Drive, and Slack connectors — see [`CONNECTORS.md`](CONNECTORS.md).
+If you already use Claude's Gmail, Google Calendar, Google Drive or Slack connectors, the skills can work with them — see [`CONNECTORS.md`](CONNECTORS.md).
 
 ## Compliance + disclaimer
 
 This plugin does NOT provide legal advice. See [`DISCLAIMER.md`](DISCLAIMER.md) for the full scope, per-state coverage notes, and liability framing.
 
 ## Version
+
+`0.10.2` (2026-12-27) — Everything the skills need now ships in the package, and the plugin talks only to the DocJacket server. `contract-intake` and the `intake-contract` command bring a contract in from DocJacket, an upload link or email, and no longer upload a file from a code sandbox. `tc-context` and its tool-choice reference point only at files in this package. The install notes are shorter and link to the help site. Skills also match what DocJacket does today: `contact-management` tidies one agent written several ways across deals; `daily-triage` reports what waits in the Review queue and what Sofia is handling; `closing-prep`, `daily-triage` and the `morning-briefing` command give a time only when the deal has one; `deal-updates` can mark a referred provider; `execution-workflow` explains a disconnected mailbox and a failed send; `playbook-builder` adds a checklist to an existing Playbook and sets a default Playbook; `workspace-setup` can undo a role or category change, and its configuration packages leave the property address out of email subjects.
 
 `0.10.1` (2026-11-29) — Describes write and send tools accurately for the Claude directory policy. The README, disclaimer, daily-triage skill, and Status Reporter agent now state that the DocJacket MCP server can create and update deals, contacts, tasks, and documents, upload documents, and send emails or messages on your behalf, with confirmation where those tools require it.
 

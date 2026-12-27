@@ -40,7 +40,9 @@ but the search-first flow gives the TC visibility into the match.
    lender entity) with `company` alone.
 3. If `created: false` and `reason: "existing_email_match"` comes back, the
    contact was already in the system — `contactId` points at the existing row.
-   Use it as-is.
+   Use it as-is. `reason: "restored_archived"` means the email belonged to an
+   archived contact, which was restored with its old details; the fields you sent
+   were not applied, so tell the user.
 
 ## Linking an existing contact to a transaction
 
@@ -54,7 +56,9 @@ add_contact_to_transaction(
 ```
 
 **Idempotent.** Calling with the same `(transaction, contact, role)` returns
-the existing link with `alreadyLinked: true`. Safe to retry.
+the existing link with `alreadyLinked: true`. Safe to retry. It does not change
+who is primary, even with `isPrimary: true`; for someone already in the role use
+`manage_deal_contact` with action `set_primary`.
 
 ### Role names
 
@@ -134,3 +138,20 @@ have everything available.
 | `ROLE_NOT_FOUND`        | Re-emit with one of the available roles the error lists. If nothing fits, offer `create_contact_role`. |
 | `SIMILAR_ROLES_EXIST`   | Prefer one of the listed near-matches; only re-emit `create_contact_role` with `ignoreSimilar: true` after the TC confirms. |
 | `CREATE_FAILED`         | A write race; retry `create_contact` or fall through to `search_contacts` to find the parallel-created row. |
+
+## Tidying up one agent written several ways
+
+When the TC asks to clean up an agent whose name or email differs across deals
+("Rosalind is spelled three ways", "her email is blank on some deals"):
+
+1. `find_agent_variants(agent)` lists the agent's spellings and emails, the deal
+   rows a tidy-up would change, and the questions the evidence cannot settle.
+2. Ask each question in plain words (a first name alone, the same name at another
+   address, two names one letter apart). Never assume the answer.
+3. Show the TC the name and email you will use, then call `tidy_agent` with
+   `canonicalName`, `canonicalEmail`, the `variants` to replace and `confirmedDeals`
+   for the rows the TC confirmed. The first call writes nothing and lists every
+   deal; call again with its `confirmToken` only after the TC says yes.
+4. A deal where that email is the buyer's or seller's is left out (`skipped`).
+   At most 100 deal rows go in one change; `leftOutRows` says how many remain.
+   There is no undo for it from here, so check the deals listed with the TC first.

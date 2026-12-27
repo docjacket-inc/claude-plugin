@@ -8,7 +8,7 @@ license: MIT
 docjacket-title: Run a pre-closing checklist for a transaction and surface what's missing or at risk
 docjacket-tools: get_transaction_context review_deal_health get_deal_section find_contact_by_email send_document_request send_agent_followup create_tasks
 docjacket-scopes: read draft
-docjacket-version: 1.3.0
+docjacket-version: 1.5.0
 -->
 
 # Closing Preparation
@@ -23,7 +23,7 @@ docjacket-version: 1.3.0
 
 ### Step 1 — Pull the deal state (one read, plus the header)
 
-1. **`review_deal_health`** with the `transactionId` and `focus: "closing"` — the closing date and days to it, the open key dates due before it (each with its own overdue verdict), the tracked open contingencies, and the Documents Needed rows not received grouped by who owes them, plus what is wrong with the deal's dates, tasks, side and agents. It uses DocJacket's own overdue rule: report its findings, do not decide overdue from a date yourself
+1. **`review_deal_health`** with the `transactionId` and `focus: "closing"` — the closing date and days to it, its time and place, the open key dates due before it (each with its own overdue verdict, time and place), the tracked open contingencies, and the Documents Needed rows not received grouped by who owes them, plus what is wrong with the deal's dates, tasks, side and agents. It uses DocJacket's own overdue rule: report its findings, do not decide overdue from a date yourself. When `coverage.complete` is false it did not list every finding: give the count of each kind from `by_kind`, say that the list is partial, never say that nothing else is missing, and offer the rest
 2. **`get_transaction_context`** with the `transactionId` — only for the header facts: address, parties, side, price, status
 3. **`get_deal_section`** with `section: "documents_needed"` and `limit: 25` — only when the TC wants the full report or you need a received date (item 2 below): one item per row, each with `received`, `applies`, `executed`, its linked file and its due date
 
@@ -37,7 +37,7 @@ For each item below, report status using the `closing` block from step 1.
 |---:|---|---|
 | 1 | **Closing Disclosure (CD) received** | The CD in `owedBy` means not received; otherwise its Documents Needed row, or "not tracked on this deal" if no row |
 | 2 | **CD received in time before closing** | Show the CD row's `receivedDate` (from `get_deal_section`) beside the `closingDate` from step 1; leave the timing rule to the TC's brokerage and state forms |
-| 3 | **Final walkthrough scheduled** | A key date in `datesBeforeClosing`, or a task referencing the walkthrough in `get_transaction_context` |
+| 3 | **Final walkthrough scheduled** | A key date in `datesBeforeClosing`, with the time on its row, or a task referencing the walkthrough in `get_transaction_context` |
 | 4 | **Wire instructions received and verified** | The wire-instructions row, if the deal has one, plus a task or note confirming verification — flag if unconfirmed |
 | 5 | **Title commitment received** | The title commitment's Documents Needed row, or "not tracked on this deal" |
 | 6 | **Contingencies** | `contingencies.items`: every item listed is still open. `none_tracked` means "no contingencies are tracked on this deal", never "all released" |
@@ -46,7 +46,7 @@ For each item below, report status using the `closing` block from step 1.
 | 9 | **HOA transfer documents** (if applicable) | The HOA row, or "not tracked on this deal" |
 | 10 | **Amendments / addenda all signed** | The row's `executed` flag; for a PDF, offer a signature review (see Compliance and signatures) |
 | 11 | **Commission details confirmed** | Look for a related task |
-| 12 | **Closing location and time confirmed** | A key date with time/location in `datesBeforeClosing`, plus a task |
+| 12 | **Closing location and time confirmed** | `closingAppointment` in the `closing` block: `appointmentTime` with its `timeZone` (the organization's zone), and `location`. When it has `timeNote`, say that no time is set, or give the time as it was typed. With no `location`, the closing key date has no place; the deal's own closing location is not in this answer, so do not say that none is set. Plus a task confirming them. Never work a time out |
 
 ### Step 3 — Group results by status
 

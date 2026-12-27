@@ -1,6 +1,6 @@
 # Which DocJacket tool, and in what order
 
-The tool descriptions say what each tool does, takes and returns. This reference holds the guidance that goes with them: which tool fits which request, what to read first, and where the user's yes is needed. Read it with `get_procedure` and the name `tool-choice`.
+The tool descriptions say what each tool does, takes and returns. This reference holds the guidance that goes with them: which tool fits which request, what to read first, and where the user's yes is needed.
 
 Rules that hold everywhere:
 
@@ -21,11 +21,11 @@ Rules that hold everywhere:
 - `undo_changes`: use only when the user asks to take back a whole change set; it takes back every applied item, newest first, and reports any it could not.
 - `undo_task_outcome`: if the call reopened completed tasks, complete them again with set_task_outcome.
 - `mcp_health_check`: Call it first when integrating, or when a tool call surprises you with an auth or scope error.
-- `mcp_catalog`: Use it with no query when planning a workflow that touches more than a couple of tools. Pass a `query` when you are unsure which tool or procedure fits, or for a state's reviewed rule with no deal open; open what it points to (get_procedure with the returned name, or the skill:// file) before answering, and quote the rule id and version.
+- `mcp_catalog`: Use it with no query when planning a workflow that touches more than a couple of tools. Pass a `query` when you are unsure which tool fits, or for a state's reviewed rule with no deal open; the result names the reviewed rule, not its text. Answer from the verified text only when you have it, and give the rule id, version and source; otherwise tell the user you can see only that DocJacket has a reviewed rule, not what it says. Never fill in the rule from memory.
 - `search_transactions`: Use it when the user asks which deals match a query, or as the first step to find the transactionId before calling other tools.
 - `search_transaction_context`: Use it to answer a specific question about a deal without fetching the full context packet (get_transaction_context).
 - `get_plan`: Use it when the person asks what plan they are on or why a limit stopped them. It does not list deals or team members (list_active_transactions, list_team_members).
-- `get_report`: Use it for questions such as how many deals closed last quarter, what is in the pipeline or how much TC income is owed; one call is enough. Never present a member's own tc_fees figure as the organization's. For refused reports (agent_production, contract_to_close, on_time_close_rate), say so and do not estimate them from other tools. For a list of deals matching a filter use search_deals, and for one deal call get_transaction_context.
+- `get_report`: Use it for questions such as how many deals closed last quarter, what is in the pipeline or how much TC income is owed, or how each agent did (agent_production, one row per agent, the same numbers as Reports > Agents); one call is enough. Never present a member's own tc_fees figure as the organization's. For refused reports (contract_to_close, on_time_close_rate), say so and do not estimate them from other tools. For a list of deals matching a filter use search_deals, and for one deal call get_transaction_context.
 
 ## Daily review and cross-deal questions
 
@@ -35,7 +35,7 @@ Rules that hold everywhere:
 - `get_deal_schedule`: use it to answer what is going out on a deal and what got stuck; view all adds sent and cancelled. Not for reading an email body or changing anything; get_reminders, get_deal_section and the change tools stay as they are.
 - `get_upcoming_key_dates`: Use when the user asks "what's due this week?", "what's on the calendar?" or "what's coming up?"; much faster than calling get_key_dates per transaction. For overdue items use get_next_required_actions. When truncated, read hint, then pass offset or lower horizonDays.
 - `list_deal_playbooks`: Use for "which transactions do not have a Playbook set up?" (onlyMissing true) or "which Playbook is each deal using?". For one deal call get_playbook with its transactionId; for how many deals use each Playbook, list_playbooks.
-- `list_earnest_money`: Use for "do we have all the EMD for all transactions?" or "which deals are missing their earnest money?" (status not_received). For one deal's dates call get_key_dates; to record a receipt use set_key_date_outcome.
+- `list_earnest_money`: Use for "do we have all the EMD for all transactions?" or "which deals are missing their earnest money?" (status not_received). For one deal's dates call get_key_dates; to record a deposit as in, mark Earnest Money Due done with set_key_date_outcome.
 - `list_open_contingencies`: Use when the user asks "what contingencies are still open?", "is the inspection contingency satisfied?", or to check before sending a contingency-removal letter.
 
 ## One deal: reading and changing it
@@ -63,7 +63,7 @@ Rules that hold everywhere:
 ## Tasks, reminders and Playbooks on a deal
 
 - `create_tasks`: confirm with the user in chat BEFORE calling; to assign by name, call list_team_members for the id.
-- `list_team_members`: use it to find a teammate's id before assigning a task by name. For "me", use the signed-in user's id, not this list.
+- `list_team_members`: use it for who can see which deals (owners and admins), and to find a teammate's id before assigning a task by name. For "me", use the signed-in user's id, not this list.
 - `reassign_task`: to assign to a teammate by name, call list_team_members first and pass the id as assigneeUserId. The user must have confirmed the assignee in chat before you call it.
 - `reschedule_task`: the user must have confirmed the new date in chat before you call it.
 - `update_task`: to complete, skip or reopen a task use set_task_outcome; to move the due date use reschedule_task; to change the assignee use reassign_task. Read current values with get_open_tasks (pass taskId for the status list) first. The user must have confirmed the change in chat.
@@ -80,21 +80,19 @@ Rules that hold everywhere:
 
 ## Setting up a deal from a contract
 
-- `create_transaction`: before calling, show the user the exact list you will create and get their confirmation (the deals are created immediately). To create a deal from a contract PDF, use the contract-intake ladder (server instructions / ContractIntakeGuidance.Ladder), not this tool.
+- `create_transaction`: before calling, show the user the exact list you will create and get their confirmation (the deals are created immediately). To create a deal from a contract PDF, use the contract-intake skill, not this tool.
 - `add_key_dates_batch`: Useful at intake when the timeline was extracted or proposed. The user must have confirmed the timeline in chat; the tool runs immediately. To change an existing date use update_key_date. On a Cash deal, tell the user about the financing/appraisal dates returned in `warnings`.
 - `apply_checklist`: Use after the user picks a template via list_checklist_templates (typical at contract intake, a new deal needs a checklist). The user must have confirmed the choice in chat; it runs immediately (chat is the approval gate).
 - `list_checklist_templates`: Use as the first step when starting a new transaction: pick the matching template, then call apply_checklist.
 - `apply_extraction`: Use after get_extraction_results returns status='complete' and the user has reviewed the extracted fields in chat; pass user-edited fields as overrides. Confirm with the user in chat BEFORE calling: the transaction is created immediately. Pin follow-up calls to the returned transactionId. If suggestedWorkflow comes back, let the user choose the Playbook.
 - `approve_new_deal_proposal`: This creates a deal: before calling, show the user the proposal and get explicit confirmation and which side they represent. Pass createDuplicate: true only when the user explicitly agreed to a second deal at an address that already has one; pass fileAsHistorical only if the user chose. Afterwards call list_new_deal_intake to get the transactionId.
-- `create_upload_link`: Use it only after the user has said they want to upload a contract, never to answer a "how do I get this into DocJacket" question (answer that in words; the other ways in, an email address or a direct upload, are in the server instructions). Tell the user to open the link and drop the PDF, then call get_upload_link_status (it waits on the server); extraction continues with get_extraction_results and apply_extraction.
+- `create_upload_link`: Use it only after the user has said they want to upload a contract, never to answer a "how do I get this into DocJacket" question (answer that in words; the other way in is to email the contract to the new-deal address). Tell the user to open the link and drop the PDF, then call get_upload_link_status (it waits on the server); extraction continues with get_extraction_results and apply_extraction.
 - `get_upload_link_status`: On submitted, continue with get_extraction_results, show the user the fields, confirm, then apply_extraction. On failed, relay errorCode. On expired, create a new link. While waiting or uploading, call again straight away.
 - `get_extraction_results`: Call after extract_existing_document, kick_off_extraction or upload_document_for_extraction starts a job. If status is still pending or processing, call it again straight away (no need to pause between calls). When complete, present fullResult to the user for review, then call apply_extraction. Stop after 10 minutes in total.
 - `extract_existing_document`: The canonical intake path. Pass the documentId returned by list_documents; call get_extraction_results until complete, then apply_extraction.
-- `kick_off_extraction`: Pass the uploadId from request_upload_url; call get_extraction_results until complete, then apply_extraction.
 - `list_documents`: Use as the first step of contract intake when the user says "extract the contract I uploaded" or "process the file from this morning": find the document, then call extract_existing_document(documentId).
 - `list_new_deal_intake`: Use after the user says they emailed or forwarded a contract. Poll no more than every 30 seconds.
 - `get_intake_status`: Use when the user resumes an intake conversation on a new chat surface, after a follow-up tool call partially failed, or whenever you need to re-orient on what's done vs. what isn't for a transaction.
-- `request_upload_url`: If the PUT fails with a network or DNS error, stop and use the email path (intake address) instead. After the PUT, call kick_off_extraction with the returned uploadId. (The ContractIntakeGuidance.Ladder was also embedded; it stays in the server instructions.)
 - `upload_document_for_extraction`: LAST RESORT (bytes ride in chat context). After it returns an extractionJobId, call get_extraction_results (it waits on the server) until status='complete', then call apply_extraction. (Ladder removed from the description too.)
 - `reject_new_deal_proposal`: Take proposal.actionId from list_new_deal_intake. Confirm with the user before calling.
 
@@ -125,7 +123,7 @@ Rules that hold everywhere:
 
 ## Contacts
 
-- `manage_deal_contact`: use it only after the user names the person and says they should not be in that seat, should hold another role, or should be the main one; take transactionContactId from review_deal_health, or pass contactId with currentRole. Do not use it to add someone (call add_contact_to_transaction), to change a team member's own team role, or to rename a role. Confirm with the user first.
+- `manage_deal_contact`: use it only after the user names the person and says they should not be in that seat, should hold another role, or should be the main one, or that we referred the client to them (mark_referred, Vendors-list contacts only; clear_referred removes it); take transactionContactId from review_deal_health, or pass contactId with currentRole. Do not use it to add someone (call add_contact_to_transaction), to change a team member's own team role, or to rename a role. Confirm with the user first.
 - `get_contacts`: Use when the user asks "who's the listing agent on X?", "what's the lender's email?", or to look up someone's contact info before drafting an email.
 - `create_contact_role`: Only create a role after add_contact_to_transaction's ROLE_NOT_FOUND confirms nothing existing fits and the user has agreed to add a new role. On SIMILAR_ROLES_EXIST, use one of the near-matches; re-emit with ignoreSimilar=true only if the user confirms the role is distinct. To edit or archive a role, or to get a 7-day undo, use save_setup_item.
 - `search_contacts`: Use when the TC asks "do we have a contact for X", "look up the lender at Y", or to find a contact before linking them to a transaction. For exact-email matches from inbound mail, prefer find_contact_by_email.
@@ -145,7 +143,7 @@ Rules that hold everywhere:
 
 ## Filing with the brokerage compliance system
 
-- `get_compliance_system`: Call it before filing or exporting a deal to the brokerage, and before asking the user which system they use. When status is not_set or conflict, ask the user and save their answer with set_compliance_system; never save DocJacket's suggestion without asking. Do not use it to look up logins or passwords.
+- `get_compliance_system`: Call it before filing or exporting a deal to the brokerage, and before asking the user which system they use. It is also the first step when the user asks to change the compliance system for a deal (a wrong one was picked): read it, then save the new value with set_compliance_system. When duplicates is not empty, another company has almost the same name and a different system; ask the user which one is the agent's brokerage before saving. When status is not_set or conflict, ask the user and save their answer with set_compliance_system; never save DocJacket's suggestion without asking. Do not use it to look up logins or passwords.
 - prepare_compliance_handoff: Call it when the user asks to enter, file or set up a deal in the brokerage's system. On system_not_set, ask the user and save the answer with set_compliance_system. Do not use it for deadlines (get_key_dates).
 - `set_compliance_system`: Ask the user first and save only the answer they give; never save a suggestion from get_compliance_system on your own. Save it on the agent unless the user says the whole brokerage uses it.
 - `get_document_file`: Use the documentId values from prepare_compliance_handoff or list_documents, and upload the file into the folder or checklist item the packet names. Do not use it to read or summarise a document's contents.
@@ -163,7 +161,7 @@ Rules that hold everywhere:
 - `update_form_template_fields` / `remove_form_template_fields` / `reorder_form_template_fields` / `update_form_template`: Use when the user wants an existing form corrected ("make the budget field required", "drop the nickname field", "put Lender above the budget", "rename the form", "use the Rose Gold theme"). Read the form first with get_form_definition. To remove a field use remove_form_template_fields; to reorder, reorder_form_template_fields; for settings, update_form_template. When a removed field drives another field's showWhen, change those rules first or pass clearDependentRules: true. When turning embedding on or changing its allowed websites, tell the user it opens the form to those sites.
 - `preview_form`: Call it before create_form_template with publish or link, publish_form, create_form_link, delete_draft_form or deactivate_form_link, passing action plus the exact arguments you will give the write. Show the user what it returns, ask its question, and call the write only after they say yes, with the same arguments and the confirmToken. Preview again after any change to the arguments.
 - `publish_form`: Use it after the user has built or reviewed a draft and asked for it to be published; call preview_form (action 'publish') first, show the user, ask. Do not use it on a SYSTEM starter (clone it first).
-- `create_form_link`: Use it when the user wants to send a form out. Call preview_form (action 'create_link') first, show the user who can fill it, the expiry and the cap, ask, and pass the confirmToken. Give the user the shareUrl exactly as written. For a FORM_NEEDS_REVIEW refusal the user creates the link in the form builder.
+- `create_form_link`: Use it when the user wants to send a form out. Call preview_form (action 'create_link') first, show the user who can fill it, the expiry and the cap, ask, and pass the confirmToken. Give the user the shareUrl exactly as written. For a form with upload or picker fields the preview also says what the link lets people do through them; show that too.
 - `deactivate_form_link`: Use it when the user wants a shared form taken offline, or when a published form can't be deleted. Call preview_form (action 'deactivate_link') first, show the user, ask.
 - `delete_draft_form`: Use it to undo a form you just created for the user, when they say they do not want it. Call preview_form (action 'delete_draft') first, show the user, ask. For a published form or one with a submission, the only option is deactivate_form_link or the form builder.
 - `list_form_links`: Use to answer "what forms are outstanding on this deal?" or to find the public URL for a follow-up.
@@ -174,7 +172,7 @@ Rules that hold everywhere:
 - `change_org_setting`: Show the user the before/after from the first call and, only after they say yes, call again with the same arguments plus confirmToken. Use it only for a value the user stated: never take a state from an address, contract or deal, and never invent a fee. For a client agent's own fee or coordinator call set_agent_defaults.
 - `get_configuration_package`: Use it to show the user the package again before they approve it (show the preview word for word), to get the current draftVersion after apply_configuration answered STALE_DRAFT, or to report what an apply or undo did. Do not use it for a Playbook builder draft (get_draft) or to list Automation Rules (explain_automation).
 - `prepare_configuration`: Use it whenever a setup touches more than one item. Show the preview to the user word for word. Add a Playbook to the same package with the Playbook draft tools, passing this sessionId. Do not use it for one deal, or to send anything. After the user approves the preview, call apply_configuration.
-- `save_setup_item`: To reverse an edit, call save_setup_item again with the old values; to take back an item it created, archive it with archive_setup_item. Use archive_setup_item to remove an item. For a DocJacket system role, create the organization's own role. To set a custom field's value on one deal, use update_deal; to bring back a retired custom field, edit it with fields.isActive true.
+- `save_setup_item`: To take back an edit or an item it created, call undo_change with the preparedWorkId it returned (7 days); after that, save the old values again or archive the item with archive_setup_item. Use archive_setup_item to remove an item. For a DocJacket system role, create the organization's own role. To set a custom field's value on one deal, use update_deal; to bring back a retired custom field, edit it with fields.isActive true.
 - `set_agent_defaults`: Confirm with the user BEFORE calling, and never invent a fee amount.
 - `set_coordinator_for_agents`: Use it when the user asks for the same coordinator on all or many agents; for one agent, or for a TC fee, use set_agent_defaults. Confirm with the user BEFORE calling.
 - `save_automation_rule`: Call explain_automation for the existing rules and their ids, and list_email_templates for the email.
@@ -190,14 +188,19 @@ Rules that hold everywhere:
 - `list_playbooks`: For a Playbook's items call get_playbook with its id, or get_customer_process. Use for 'which Playbooks do we have for Colorado?', 'why did my deal get this checklist?', or before suggesting one. Duplicates found through duplicate_group can be archived with archive_playbooks.
 - `propose_setup_from_evidence`: Use it when the user wants to set up their agents, or after a first deal arrives. Every suggestion must be confirmed by the user before anything is changed.
 - `review_workspace_setup`: Use it for "what's wrong with my setup?", "do I have duplicate templates?" or "what should I set up next?", and call it once before changing anything. Do not use it to see what will send on one deal or Playbook (call explain_automation) or for the next required setup step only (call get_setup_status).
+- `explain_playbook_choice`: Use it for "why did this deal get this checklist?", "why wasn't anything applied?" or two Playbooks that matched equally, on one existing deal. It reads only; give its reason and its one suggested fix in plain words. For which Playbook a kind of deal would get before any deal, call simulate_playbook_selection.
+- `list_clarifications`: Use it for "what is Sofia waiting on?", "which deal is that email about?" or before answering one of her questions. It reads only; each question lists its candidate deals with the evidence for and against. Its ids are what answer_clarification takes.
+- `answer_clarification`: Use it only after the person has chosen which deal an email belongs to (or that it is about none, or about several). It answers one question from list_clarifications and links the email in the background; it never picks a deal for them. Say what you did in plain words.
+- `simulate_playbook_selection`: Use it for "which Playbook would a deal get?", "why do new deals get the wrong checklist?" or to test Playbooks before live deals. It reads only; explain each flagged cell (ambiguous, gap, wildcardWinner) in plain words, and fix a tie or a wildcard in the Playbook builder.
 
 ## Building a Playbook
 
-- `archive_playbooks`: Show the user the first call's statuses and, only after they say yes, call again with the same playbookIds plus confirmToken. Undo with undo_playbook_archive within 7 days; use restore_playbooks later.
+- `archive_playbooks`: Show the user the first call's statuses and, only after they say yes, call again with the same playbookIds plus confirmToken. Undo with undo_playbook_archive within 7 days; use restore_playbooks later. "Delete" means archive; deleting a Playbook for good is a separate step on Templates › Playbooks. In the DocJacket app it proposes one card instead.
 - `commit_playbook_draft`: The user must have approved the draft in chat before you call it; show them get_draft first. Run validate_draft before committing. Pass the draftVersion you last read.
-- `import_playbook_materials`: Use it right after start_playbook_draft when the user has an existing checklist to bring in; pass the text of the checklist and the template pack if they have one. Do not use it to edit one task or email (use the draft_* tools), to change an existing Playbook (improve mode), or without the user's own text. commit_playbook_draft needs the user's yes after they have seen get_draft.
-- `restore_playbooks`: Show the statuses and only after the user says yes, call again with the same playbookIds plus confirmToken. Within 7 days of an archive, prefer undo_playbook_archive, which puts back exactly what that archive changed.
+- `import_playbook_materials`: Use it right after start_playbook_draft when the user has an existing checklist to bring in; pass the text of the checklist and the template pack if they have one. To add a checklist to a Playbook they already have, use an improve_playbook draft: it adds only what is missing. Do not use it to edit one task or email (use the draft_* tools) or without the user's own text. commit_playbook_draft needs the user's yes after they have seen get_draft.
+- `restore_playbooks`: Show the statuses and only after the user says yes, call again with the same playbookIds plus confirmToken. Within 7 days of an archive, prefer undo_playbook_archive, which puts back exactly what that archive changed. In the DocJacket app it proposes one card instead.
 - `undo_playbook_archive`: Use it only when the user asks to take the archive back; after 7 days use restore_playbooks.
+- `set_default_playbook`: Make a Playbook the default for its kind of deal (the star on Templates › Playbooks), or pass `isDefault: false` to stop it being the default; it stays on and can still be matched to new deals of that kind. Preview, then confirm with the token. Undo with undo_setting_change within 7 days.
 - `undo_playbook_setup`: The user must have confirmed the undo.
 - Playbook draft tools (all) need the Playbook builder toolset, ticked at consent; if `start_playbook_draft` is missing from the tool list, the user reconnects DocJacket and ticks it. Pass the sessionId from start_playbook_draft; the draft is only committed by commit_playbook_draft.
 - `draft_key_date`: Prefer a library key date (source library) when list_vocabulary has one.
@@ -220,18 +223,17 @@ Rules that hold everywhere:
 - discard_held_email: the actionId comes from list_held_emails or get_held_email.
 - approve_new_deal_proposal: proposal.actionId comes from list_new_deal_intake; the new transactionId appears there about a minute later.
 - list_new_deal_intake: the intake address is get_organization_summary > intake_addresses.new_deal.
-- create_upload_link / get_upload_link_status / extract_existing_document / kick_off_extraction / get_extraction_results: link status via get_upload_link_status; documentId from list_documents; uploadId from request_upload_url; jobs from extract_existing_document, kick_off_extraction or upload_document_for_extraction are read with get_extraction_results; the transaction is created only by apply_extraction.
+- create_upload_link / get_upload_link_status / extract_existing_document / get_extraction_results: link status via get_upload_link_status; documentId from list_documents; jobs from extract_existing_document or upload_document_for_extraction are read with get_extraction_results; the transaction is created only by apply_extraction.
 - apply_checklist / list_checklist_templates: templateId comes from list_checklist_templates and is applied with apply_checklist.
 - create_contact_role: the role is for use with add_contact_to_transaction.
 - reject_new_deal_proposal: the actionId is proposal.actionId in list_new_deal_intake.
-- request_upload_url: after the PUT, pass the uploadId to kick_off_extraction.
 - upload_document_for_extraction: read the job with get_extraction_results until complete, then apply_extraction.
 - prepare_held_email_approval: the confirmCode is confirmed with confirm_email_send.
 - the form writes create_form_link, publish_form, delete_draft_form, deactivate_form_link and create_form_template (with publish/link) take the confirmToken from preview_form with the matching action; publishing alone gives no URL, create_form_link makes one.
 - get_document_file takes documentId values from prepare_compliance_handoff or list_documents. set_compliance_system's change is undone with undo_setting_change within 7 days.
 - search_agents returns the contactId that set_agent_defaults and search_contacts take; use search_agents when the user names an agent propose_setup_from_evidence did not list.
 - review_signatures returns a runId; read the flags with get_signature_review (poll every 20 to 30 seconds while queued or running).
-- archive_setup_item / save_setup_item take ids from get_contact_roles, get_document_categories or get_custom_fields; a created item is taken back with archive_setup_item. get_custom_fields ids are what update_deal, save_setup_item and archive_setup_item take.
+- archive_setup_item / save_setup_item take ids from get_contact_roles, get_document_categories or get_custom_fields; a change made with either is taken back with undo_change for 7 days. get_custom_fields ids are what update_deal, save_setup_item and archive_setup_item take.
 - apply_configuration applies a package from prepare_configuration; get_configuration_package reports after apply_configuration answered STALE_DRAFT; an applied package is undone with undo_configuration.
 - set_agent_defaults, set_coordinator_for_agents, change_org_setting and set_compliance_system changes are undone with undo_setting_change.
 - save_automation_rule takes a rule id from explain_automation and a template id from list_email_templates.

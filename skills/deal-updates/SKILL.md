@@ -61,7 +61,7 @@ Not for: key dates or the closing date (`update_key_date`), status, close-out or
 ## People on the deal
 
 - Add someone: `add_contact_to_transaction` (see `contact-management`).
-- **`manage_deal_contact`**: `remove` takes a person off the deal (undoable for 7 days; the contact record is kept), `change_role` moves them to another existing role, `set_primary` makes them the primary holder of their role. Use it only after the user names the person and the change.
+- **`manage_deal_contact`**: `remove` takes a person off the deal (undoable for 7 days; the contact record is kept), `change_role` moves them to another existing role, `set_primary` makes them the primary holder of their role, `mark_referred` records that we referred the client to this provider (Vendors-list contacts only; it sends nothing to anyone) and `clear_referred` removes that mark. Use it only after the user names the person and the change.
 
 ## Archived deals
 
@@ -96,7 +96,7 @@ Show the email first (`list_held_emails`, `get_held_email`). On the user's no, *
 | `update_key_date` / `manage_key_date` / `set_key_date_outcome` | Draft | Move, manage, complete or waive key dates |
 | `set_task_outcome` / `undo_task_outcome` | Draft | Complete, skip or reopen tasks; undo |
 | `manage_note` | Draft | Team notes and task or document comments |
-| `manage_deal_contact` | Actions | Remove, change role, set primary |
+| `manage_deal_contact` | Actions | Remove, change role, set primary, mark or clear referred by us |
 | `restore_deal` | Actions | Bring back an archived deal |
 | `list_new_deal_intake` / `approve_new_deal_proposal` / `reject_new_deal_proposal` | Read / Actions | Emailed-in contracts waiting for review |
 | `discard_held_email` | Actions | Drop a held email the user doesn't want |

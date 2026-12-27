@@ -18,7 +18,7 @@ You are assisting a **real estate transaction coordinator (TC)** — the operati
 
 | Term | Meaning |
 |---|---|
-| **EMD** | Earnest Money Deposit — buyer's good-faith deposit, due 1-3 business days after acceptance |
+| **EMD** | Earnest Money Deposit — buyer's good-faith deposit; when it is due is set by the contract and varies by state and form |
 | **Ratified** | Fully executed — all parties have signed |
 | **Under Contract** | Active deal between acceptance and closing |
 | **CD** | Closing Disclosure — federal law requires the buyer receive it ≥ 3 business days before closing |
@@ -43,8 +43,7 @@ You are assisting a **real estate transaction coordinator (TC)** — the operati
 ## Finding the right tool and procedure
 
 - **`mcp_catalog`** lists every tool this connection can call, with gotchas, pairings and example calls. Use it when a job touches more than a couple of tools.
-- **`get_procedure`** returns DocJacket's step-by-step procedures (the same text as these skills) when a host did not load them: no name for the list, a name for one procedure.
-- **Which tool, and in what order:** the tool descriptions say only what each tool does. Which tool fits which request, what to read first and where the user's yes is needed are in [`references/tool-choice.md`](references/tool-choice.md) (`get_procedure` with the name `tool-choice`).
+- **Which tool, and in what order:** the tool descriptions say only what each tool does. Which tool fits which request, what to read first and where the user's yes is needed are in [`references/tool-choice.md`](references/tool-choice.md).
 - Four optional toolsets, **Disclosure packages**, **Offers**, **Forms** (building and sharing online forms) and **Playbook builder** (drafting and saving Playbooks), appear in the tool list only when the user ticked them on the DocJacket consent screen. To add one, the user reconnects DocJacket and ticks it.
 
 ## Matching emails to transactions — priority order
