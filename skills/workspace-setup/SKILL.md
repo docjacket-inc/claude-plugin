@@ -22,7 +22,7 @@ Organization-level setup and housekeeping. These tools change how the whole orga
 - "Set up my agents", "Sarah's TC fee is $395", "I coordinate all of Mike's deals"
 - "Change our primary state", "set the default TC fee", "why did this deal get a fee?"
 - "Do we have a role for a transaction attorney?", "why are documents going to Uncategorized?"
-- "Install the buyer emails", "change our under-contract email", "what merge fields can I use?"
+- "Add the buyer emails", "change our under-contract email", "what merge fields can I use?"
 - "Build me a listing intake form", "add the compensation fields to my intake form"
 - "What plan are we on?", "why can't I add another deal?", "how do I upgrade?"
 
@@ -54,7 +54,7 @@ Organization-level setup and housekeeping. These tools change how the whole orga
 
 1. **`list_email_templates`** first (filter by category, audience, stage, side or search). **`get_email_template`** reads one in full; **`render_email_template`** fills it in for a deal.
 2. **`get_merge_fields`** without a transactionId returns the merge fields the organization can use, including contact blocks. Only use `{{field}}` names it returns.
-3. **`install_template_pack`** installs a DocJacket starter pack: `buyer`, `seller` or `essentials`. Templates the organization already has by the same name are skipped.
+3. **`install_template_pack`** adds a DocJacket starter pack: `buyer`, `seller` or `essentials`. Templates the organization already has by the same name are skipped.
 4. **`save_email_template`** creates a template, changes one of the organization's own, or saves the organization's own copy of a DocJacket starter (the original is never changed). When a save writes or changes the text, or adds a recipient or attachment, the template's automatic emails wait in the Review Queue until one is approved that has everything the template sends to and attaches. `create_email_template` also creates one, as a draft unless `isActive` is true.
 5. **`undo_template_change`** reverses a `save_email_template` or `install_template_pack` within 7 days by its `preparedWorkId`.
 

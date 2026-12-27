@@ -11,7 +11,7 @@ Surface incoming intake-form submissions across the user's active forms, summari
 3. For each submission worth surfacing (new, or matches the user's filter), call **`get_form_submission`** to see the full field values. Skip this for any submission you already have enough metadata to summarize.
 4. **Group by form.** Within a form, lead with newest. Show: submitter name / email if captured, submission date, the 2-3 most identifying fields (typically property address + a contact). Pre-classify the submitter when possible (buyer-side / seller-side / referral) using whatever role-style field the form has.
 5. **Offer next moves per submission:**
-   - "Spin this into a transaction" → point at the `/docjacket:intake` command (which runs the `contract-intake` skill).
+   - "Spin this into a transaction" → point at the `intake-contract` command (which runs the `contract-intake` skill).
    - "Reply to the submitter" → `send_agent_followup` if the submitter is an agent, otherwise `send_email_to_agent` for a one-off.
    - "I've handled this" → `log_activity` to mark it acted-on (the submission status itself is managed in the DocJacket UI, not via MCP yet).
 6. If the user wants to know what fields the form is asking for (common when triaging a stale form): call **`get_form_definition`** and summarize the field list.
@@ -25,7 +25,7 @@ Surface incoming intake-form submissions across the user's active forms, summari
 
   1. Sarah Lin — 412 Oak Street — 2026-05-19 09:42
      Pre-approved Wells Fargo · Cash backup · 30-day close target
-     → Spin into a transaction? (uses /docjacket:intake)
+     → Spin into a transaction? (uses the intake-contract command)
 
   2. Tomas Reyes — 88 Maple Ave — 2026-05-18 16:11
      Pre-qual letter attached · Wants 45-day close · Inspection contingency required
