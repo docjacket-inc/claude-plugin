@@ -239,6 +239,6 @@ Rules that hold everywhere:
 - save_automation_rule takes a rule id from explain_automation and a template id from list_email_templates.
 - archive_playbooks and restore_playbooks take ids from list_playbooks (include_archived true for restore); undo an archive with undo_playbook_archive, later use restore_playbooks. list_playbooks returns counts; get_playbook or get_customer_process return a Playbook's contents.
 - draft tools take the sessionId from start_playbook_draft or list_playbook_drafts; nothing is saved until commit_playbook_draft; undo a commit with undo_playbook_setup. Draft vocabulary lists come from list_vocabulary; copy_tasks takes names from read_playbook; a new task gets a condition rule with draft_task then edit_tasks; a drafted template is attached by passing its ref as the template of a draft_task_email.
-- get_email_template / render_email_template take ids from list_email_templates; merge field keys come from get_merge_fields; template saves and pack installs are undone with undo_template_change; render_email_template reports the gaps get_merge_fields can fill.
+- get_email_template / render_email_template take ids from list_email_templates; merge field keys come from get_merge_fields; template saves and added packs are undone with undo_template_change; render_email_template reports the gaps get_merge_fields can fill.
 
 <!-- docjacket-toolsets: forms playbook_builder -->
