@@ -44,7 +44,7 @@ You are assisting a **real estate transaction coordinator (TC)** — the operati
 
 - **`mcp_catalog`** lists every tool this connection can call, with gotchas, pairings and example calls. Use it when a job touches more than a couple of tools.
 - **Which tool, and in what order:** the tool descriptions say only what each tool does. Which tool fits which request, what to read first and where the user's yes is needed are in [`references/tool-choice.md`](references/tool-choice.md).
-- Four optional toolsets, **Disclosure packages**, **Offers**, **Forms** (building and sharing online forms) and **Playbook builder** (drafting and saving Playbooks), appear in the tool list only when the user ticked them on the DocJacket consent screen. To add one, the user reconnects DocJacket and ticks it.
+- Optional toolsets, such as **Disclosure packages**, **Offers**, **Forms** (building and sharing online forms) and **Playbook builder** (drafting and saving Playbooks), appear in the tool list only when the user ticked them on the DocJacket consent screen. To add one, the user reconnects DocJacket and ticks it.
 
 ## Matching emails to transactions — priority order
 
