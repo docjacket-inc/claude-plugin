@@ -45,6 +45,8 @@ Present as a concise briefing:
   • Wong — 1 missing
 ```
 
+Give a time only when it is in the data: a row's `appointmentTime` with its `timeZone` (the organization's zone), or a calendar event. When a row has `timeNote`, say that no time is set, or give the time as it was typed. Never work a time out.
+
 Lead with the most urgent items. Don't list deals with nothing demanding attention.
 
 Offer to name the missing documents for any deal (one `get_missing_documents` call for that deal), and to act:

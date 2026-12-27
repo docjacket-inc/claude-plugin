@@ -104,14 +104,16 @@ If `confirm_email_send` returns an error, read the code:
 
 | Code | What to do |
 |---|---|
-| `CONFIRM_CODE_EXPIRED`, `CONTENT_CHANGED`, `SUPERSEDED` | Call the send tool again for a fresh preview and show the whole new preview. (An older preview was replaced, the 30 minutes ran out, or the email changed since you previewed it.) |
+| `CONFIRM_CODE_EXPIRED`, `CONTENT_CHANGED`, `SUPERSEDED` | Call the send tool again for a fresh preview and show the whole new preview. (An older preview was replaced, the 30 minutes ran out, or the email or its signature changed between the preview and the yes.) |
 | `REVIEW_REQUIRED`, `NOT_ALLOWED_TO_CONFIRM`, `RECIPIENT_NOT_ALLOWED`, `NO_LONGER_PENDING` | Tell the user the email is waiting in the DocJacket review queue for a team member. Do not retry. |
 | `HOLD_NOT_CLEARED` | A held email gained a blocking hold reason after you prepared it. Nothing was sent; call `get_held_email` and tell the user what holds it. |
+| `SENDER_MAILBOX_NOT_CONNECTED` | A held scheduled email whose signature depends on the mailbox it goes out from, and neither its sender's nor the deal owner's is connected (`prepare_held_email_approval` answers it too). Nothing was approved. Tell the user whose email account to connect, then prepare it again and show the whole new preview. |
 | `CONFIRM_IN_PROGRESS` | Wait a moment and call `confirm_email_send` again with the same code. |
 | `CONFIRM_CODE_INVALID`, `CONFIRM_CODE_NOT_YOURS` | Check the code with the user, or call the send tool again for a fresh preview. |
+| `SEND_FAILED` | You confirmed this code before, and the approved email is not recorded as sent. Tell the user what the message says: it did not go out, part of it went out, DocJacket could not confirm it, or it is held. Do not send a second copy unless they ask, and never of one that is held or can still go out. |
 | `TRANSACTION_NOT_FOUND`, `CONFIRM_FAILED` | Tell the user it did not go out; the email stays in the review queue. |
 
-Calling `confirm_email_send` again with the same code returns the same answer and never sends twice.
+Calling `confirm_email_send` again with the same code never sends twice. It returns the same answer, or `SEND_FAILED` once the approved email has failed or is held, for example because a mailbox is disconnected. The same answer is no proof that it went out: some emails held at their send time still repeat it.
 
 ### Calendar invites
 
@@ -145,7 +147,7 @@ Get every id from a lookup read; never guess or invent one, and never reuse an i
 - taskId: `get_open_tasks` (use `search` for words in the title; `scope: "org"` to search beyond one deal).
 - contactId: `search_contacts`, `get_contacts`, `find_contact_by_email`.
 - keyDateId: `get_key_dates`.
-- reminderId: `get_reminders` (states: `sent`, `awaiting_review`, `cancelled`, `held`, `scheduled`). `update_reminder` and `cancel_reminder` only work on reminders that have not gone out yet (`REMINDER_SENT` otherwise).
+- reminderId: `get_reminders` (states: `sent`, `awaiting_review`, `cancelled`, `held`, `scheduled`). `update_reminder` and `cancel_reminder` only work on reminders that have not gone out yet (`REMINDER_SENT` otherwise). `update_reminder` also refuses one that waits for approval (`AWAITING_REVIEW`: its email is changed and approved in Review, so do not create another reminder for it) and one that is stopped (`REMINDER_STOPPED`: say why, in the words of the answer).
 - Playbook id: `list_playbooks`, then `get_playbook`.
 - transactionId: `search_transactions` or `find_transaction_by_property`.
 

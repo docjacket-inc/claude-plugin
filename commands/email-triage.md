@@ -8,9 +8,9 @@ Run the full inbox-to-transaction matching workflow per the `email-triage` skill
 
 ## Required
 
-This command needs the Gmail or Outlook connector active in Cowork. If neither is connected:
+This command reads mail through the Gmail or Outlook connection the user already has in this chat. If there is none:
 
-> _"I need a Gmail or Outlook connection to triage your inbox. Add it in Cowork settings, then run `/docjacket:email-triage` again."_
+> _"I can't see an inbox in this chat. Paste the emails you want sorted and I'll match them to your deals."_
 
 ## The recipe
 

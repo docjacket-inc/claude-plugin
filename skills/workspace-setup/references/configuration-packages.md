@@ -9,7 +9,7 @@ A new template for the organization's library. Its first automatic send waits in
 | Field | Required | Notes |
 |---|---|---|
 | `name` | yes | Must be new to the library. If the library has it, use that template's id in the rule instead. |
-| `subject` | yes | Starts `{{property_full_address}} - ` and then says what the email is for. |
+| `subject` | yes | What the email is for, like `Next steps`. Leave the property address out: DocJacket starts the subject with it when the organization's setting "Start email subjects with the property address" (Settings, Organization) is on, and keeps it as written when it is off. |
 | `body` | yes | The user's own words. Merge fields only from `get_merge_fields`. |
 | `category` | no | Omit for the default. |
 
@@ -34,7 +34,7 @@ An organization-wide rule. It prepares the email and holds it in the Review queu
   "title": "Under-contract email for buyers",
   "operations": [
     { "kind": "email_template", "ref": "t1", "name": "Under contract - buyer",
-      "subject": "{{property_full_address}} - You're under contract",
+      "subject": "You're under contract",
       "body": "Hi {{buyer_first_name}}, great news: we're under contract." },
     { "kind": "automation_rule", "ref": "r1", "action": "create",
       "triggerType": "stage_entered", "triggerStatusName": "Under Contract",
@@ -55,4 +55,4 @@ A Playbook with the same name, state and side as an existing one is a warning, n
 
 ## After apply
 
-`apply_configuration` returns `undoUntil`. `undo_configuration` switches created rules off (never deletes them), puts changed rules back, deletes a created template nothing uses and archives one a deal already used, and removes or archives a created Playbook. Anything changed by hand since is kept and listed. Emails already sent stay sent, and drafts already in the Review queue stay there.
+`apply_configuration` returns `undoUntil`. `undo_configuration` switches created rules off (never deletes them), puts changed rules back (except a rule that sent emails without asking first: it stays as the package made it and is listed; only the app can turn that on again), deletes a created template nothing uses and archives one a deal already used, and removes or archives a created Playbook. Anything changed by hand since is kept and listed. Emails already sent stay sent, and drafts already in the Review queue stay there.

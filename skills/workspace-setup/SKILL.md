@@ -6,7 +6,7 @@ license: MIT
 
 <!--
 docjacket-title: Set up and maintain the organization: agents, settings, templates, forms and plan
-docjacket-tools: get_setup_status propose_setup_from_evidence set_agent_defaults change_org_setting get_default_fees undo_setting_change get_contact_roles get_document_categories save_setup_item archive_setup_item get_custom_fields list_team_members list_email_templates get_email_template render_email_template get_merge_fields create_email_template save_email_template install_template_pack undo_template_change list_form_templates get_form_definition create_form_template clone_form_template add_form_template_fields get_plan get_checkout_link get_recent_support_history prepare_configuration get_configuration_package apply_configuration undo_configuration
+docjacket-tools: get_setup_status propose_setup_from_evidence set_agent_defaults change_org_setting get_default_fees undo_setting_change get_contact_roles get_document_categories save_setup_item archive_setup_item undo_change get_custom_fields list_team_members list_email_templates get_email_template render_email_template get_merge_fields create_email_template save_email_template install_template_pack undo_template_change list_form_templates get_form_definition create_form_template clone_form_template add_form_template_fields get_plan get_checkout_link get_recent_support_history prepare_configuration get_configuration_package apply_configuration undo_configuration
 docjacket-toolsets: forms
 docjacket-scopes: read actions
 docjacket-version: 1.0.0
@@ -39,14 +39,14 @@ Organization-level setup and housekeeping. These tools change how the whole orga
 
 - **`get_default_fees`** reads the default TC fee added to every new deal.
 - **`change_org_setting`**, one setting per call: `primary_state` (2-letter code the user stated; never taken from an address, contract or deal), `default_tc_fee` (amount, 0 or null) or `default_tc_fee_description`. An agent's own fee or coordinator goes through `set_agent_defaults` instead.
-- **`undo_setting_change`** takes back a `set_agent_defaults`, `change_org_setting` or `set_compliance_system` change within 7 days, by the `preparedWorkId` it returned. Use it only when the user asks to take back a change you made; to set a different value, call the setting tool again.
+- **`undo_setting_change`** takes back a `set_agent_defaults`, `change_org_setting` or `set_compliance_system` change within 7 days, by the `preparedWorkId` it returned. Use it only when the user asks to take back a change you made; to set a different value, call the setting tool again. Turning an email check on, or `assistant_email_approval` off, is reversed only in the app by an Owner or Admin: the result's `undo` says where, so do not offer to undo it.
 
 ## Organization lists
 
 - **`get_contact_roles`**: the roles a deal can use (system and the organization's own), which allow several holders, and which no deal uses.
 - **`get_document_categories`**: categories, the folder each maps to, which are required, how many are unmapped.
 - **`get_custom_fields`**: custom field definitions, merge codes, whether extraction fills them.
-- **`save_setup_item`** creates or edits a contact role or document category (`kind`, fields, and `id` to edit). There is no undo tool: to reverse an edit, save the old values again. DocJacket's system roles can't be edited; create the organization's own role instead.
+- **`save_setup_item`** creates or edits a contact role or document category (`kind`, fields, and `id` to edit). **`undo_change`** takes the change back within 7 days, by the `preparedWorkId` it returned. DocJacket's system roles can't be edited; create the organization's own role instead.
 - **`archive_setup_item`** makes a role or category inactive (hidden from pickers, kept on deals that use it). It never deletes; the user can reactivate it in Settings.
 - **`list_team_members`** gives teammates' ids for coordinator and assignee choices.
 
@@ -55,7 +55,7 @@ Organization-level setup and housekeeping. These tools change how the whole orga
 1. **`list_email_templates`** first (filter by category, audience, stage, side or search). **`get_email_template`** reads one in full; **`render_email_template`** fills it in for a deal.
 2. **`get_merge_fields`** without a transactionId returns the merge fields the organization can use, including contact blocks. Only use `{{field}}` names it returns.
 3. **`install_template_pack`** installs a DocJacket starter pack: `buyer`, `seller` or `essentials`. Templates the organization already has by the same name are skipped.
-4. **`save_email_template`** creates a template, changes one of the organization's own, or saves the organization's own copy of a DocJacket starter (the original is never changed). Its next automatic email waits in the Review Queue once. `create_email_template` also creates one, as a draft unless `isActive` is true.
+4. **`save_email_template`** creates a template, changes one of the organization's own, or saves the organization's own copy of a DocJacket starter (the original is never changed). When a save writes or changes the text, or adds a recipient or attachment, the template's automatic emails wait in the Review Queue until one is approved that has everything the template sends to and attaches. `create_email_template` also creates one, as a draft unless `isActive` is true.
 5. **`undo_template_change`** reverses a `save_email_template` or `install_template_pack` within 7 days by its `preparedWorkId`.
 
 None of these send an email.
@@ -93,7 +93,7 @@ Forms are created as drafts; a person publishes them in the form builder. Report
 
 ## Guardrails
 
-- Confirm every write first, and say whether it can be undone (7 days with `undo_setting_change`, `undo_template_change` or `undo_configuration`, or not at all for `save_setup_item` and `archive_setup_item`).
+- Confirm every write first, and say whether it can be undone (7 days with `undo_setting_change`, `undo_template_change` or `undo_configuration`, or `undo_change` for `save_setup_item` and `archive_setup_item`).
 - One setting per call; report the old and new value after each change.
 - Never invent a fee amount, a state, a merge field or a form field mapping.
 

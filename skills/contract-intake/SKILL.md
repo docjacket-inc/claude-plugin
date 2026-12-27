@@ -6,7 +6,7 @@ license: MIT
 
 <!--
 docjacket-title: Intake a contract PDF and build a complete transaction in one conversation
-docjacket-tools: list_documents extract_existing_document create_upload_link get_upload_link_status list_new_deal_intake request_upload_url kick_off_extraction upload_document_for_extraction get_extraction_results prepare_deal apply_extraction create_transaction get_key_dates add_key_dates_batch apply_checklist create_reminder get_intake_status review_signatures get_signature_review send_email_to_agent send_client_update confirm_email_send search_contacts create_contact add_contact_to_transaction update_contact create_deal_calendar_event send_key_date_invites preview_playbook apply_playbook get_portal_link
+docjacket-tools: list_documents extract_existing_document create_upload_link get_upload_link_status list_new_deal_intake upload_document_for_extraction get_extraction_results prepare_deal apply_extraction create_transaction get_key_dates add_key_dates_batch apply_checklist create_reminder get_intake_status review_signatures get_signature_review send_email_to_agent send_client_update confirm_email_send search_contacts create_contact add_contact_to_transaction update_contact create_deal_calendar_event send_key_date_invites preview_playbook apply_playbook get_portal_link
 docjacket-scopes: actions
 docjacket-version: 1.6.0
 -->
@@ -42,7 +42,7 @@ The flow has five phases. Each ends with the LLM confirming the result before th
 
 ### Phase 1 — Upload + extract
 
-There are five paths, in this order. Pick by where the PDF is and what the MCP client supports.
+There are four paths, in this order. Pick by where the PDF is and what the MCP client supports.
 
 **Path A — Already in DocJacket (canonical, try this first).** The TC uploaded the PDF earlier via DocDrop, email intake, the web wizard, or a prior chat call. No bytes move; DocJacket already has them. Works in every MCP client (Cowork, Codex, ChatGPT, Claude.ai free or paid, Gemini).
 
@@ -76,23 +76,7 @@ When the TC says "extract the contract I uploaded last night" or "process the fi
 
 **Path C — Not in DocJacket yet: email it.** Ask the user to email or forward the PDF, from their own email address, to their new-deal address: `get_organization_summary` → `intake_addresses.new_deal.address`. Email from anyone else waits in the Review Queue. If you have an email tool and the contract is in the user's mail or files, the `email-intake` skill has you send it for them, after they confirm. Then poll `list_new_deal_intake` to see what became of it. No bytes pass through chat, and it needs no paid plan or code execution.
 
-**Path D — Attached to chat, code sandbox that can reach `uploadHost`.** TC drops a PDF directly in chat that isn't in DocJacket yet. Two-step presigned upload: bytes go from the LLM's sandbox straight to the presigned URL, never touching chat tokens. Prefer Path B (the upload link) whenever it works; it needs no sandbox.
-
-```
-2a. request_upload_url({ filename: "contract.pdf" })
-    → { uploadId, uploadUrl, method: "PUT", headers, expiresAt }
-
-2b. In the code-execution sandbox, send the PDF's bytes to uploadUrl as an HTTP PUT with exactly
-    the method and headers request_upload_url returned (Content-Type: application/pdf). Send
-    them nowhere else, and add no other headers.
-
-2c. kick_off_extraction({ uploadId, filename, state?, side?, documentTypeHint? })
-    → { extractionJobId, status: "queued", estimatedSecondsToComplete, cacheHit }
-```
-
-Requires a code-execution sandbox whose network allowlist includes the host returned as `uploadHost` (an R2 storage host, not mcp.docjacket.com). If 2b fails with a 403 / network / DNS error, the sandbox cannot reach `uploadHost` — stop and use Path B (upload link) or Path C (email) instead; do not retry.
-
-**Path E — Attached to chat, anywhere else (last resort).** Tiny PDFs (~under 1 MB) attached to chat with no other option. Bytes ride in chat context for the rest of the conversation; compounds with later turns, so only use when paths A to D don't apply.
+**Path D — Attached to chat, anywhere else (last resort).** Tiny PDFs (~under 1 MB) attached to chat with no other option. Bytes ride in chat context for the rest of the conversation; compounds with later turns, so only use when paths A to C don't apply.
 
 ```
 3. upload_document_for_extraction({ fileBase64, filename, state?, side?, documentTypeHint? })
@@ -167,8 +151,8 @@ The TC may say "change closing to June 20" or "Sarah's email is sarah@gmail.com 
 **5b. Approving the first emails.** When the TC chose first emails to approve, add `approveFirstEmails: [sourceId, ...]` to the `apply_extraction` call. The deal is created as usual and nothing is approved yet. The response's `firstEmailsApproval` says what happens next:
 
 - `status: "awaiting_confirmation"`: `emails` lists exactly the emails that would be approved, each with its `to`, `cc` and `bcc` (name and address) and send date. Show the TC every email and every recipient, and the `refused` ones with their reason. Call `confirm_email_send({ confirmCode })` **only after the TC says yes** (`decision: "discard"` on a no). An answer to a form is not a yes: ask in the conversation. The code works once, for this user and connection, and expires 15 minutes after the deal was created.
-- `NOT_ENABLED`: this organization has not turned on approving emails from an assistant. Say the emails wait in DocJacket's Review for a team member.
-- `nothing_to_approve`, `NOT_FRESH`, `NOT_NEW_DEAL`, `IMPERSONATED_SESSION`, `ROLE_CANNOT_APPROVE`: nothing can be approved here; say why and that the emails wait in Review.
+- `NOT_ENABLED`: this organization has not turned on approving emails from an assistant. Tell the TC what the answer's `summary` says happens to the emails: it depends on the organization's Review setting.
+- `nothing_to_approve`, `NOT_FRESH`, `NOT_NEW_DEAL`, `IMPERSONATED_SESSION`, `ROLE_CANNOT_APPROVE`: nothing can be approved here; say why, and repeat what the answer's `summary` says happens to the emails.
 
 Confirmed emails send at their scheduled times with no Review step. Don't say an email was sent.
 
@@ -315,9 +299,7 @@ If a TC's prior workflow was the web app's upload wizard, this chat flow lands t
 | `create_upload_link` | Actions / `upload_document` | Phase 1 — Path B — default for a PDF not in DocJacket: the user drops it on a link |
 | `get_upload_link_status` | Read / `documents:read` | Phase 1 — Path B — wait for the upload; returns `extractionJobId` |
 | `list_new_deal_intake` | Read / `transactions:read` | Phase 1 — Path C — what became of an emailed contract |
-| `request_upload_url` | Actions / `upload_document` | Phase 2a — Path D — code sandbox that can reach uploadHost only |
-| `kick_off_extraction` | Actions / `upload_document` | Phase 2c — Path D — start pipeline after sandbox PUT |
-| `upload_document_for_extraction` | Actions / `upload_document` | Phase 3 — Path E — base64 last resort for tiny chat-attached PDFs |
+| `upload_document_for_extraction` | Actions / `upload_document` | Phase 3 — Path D — base64 last resort for tiny chat-attached PDFs |
 | `get_extraction_results` | Read / `documents:read` | Phase 2 — wait for completion (the call waits on the server) |
 | `prepare_deal` | Read / `documents:read` | Phase 3 — everything to confirm before the create, in one read |
 | `apply_extraction` | Actions / `transactions:create` | Phase 3 — confirm and create the transaction |
