@@ -63,7 +63,7 @@ There are four paths, in this order. Pick by where the PDF is and what the MCP c
 
 When the TC says "extract the contract I uploaded last night" or "process the file from this morning," this is the path. Always call `list_documents` first to surface candidates rather than guessing.
 
-**Path B — Not in DocJacket yet: an upload link (default in every client).** No code sandbox, no paid plan, and no bytes in chat.
+**Path B — Not in DocJacket yet: an upload link (default in every client).** No paid plan, and no bytes in chat.
 
 ```
 2a. create_upload_link({ filename?, state?, side?, documentTypeHint?, transactionId? })
